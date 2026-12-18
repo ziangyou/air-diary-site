@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>隱私與撤回｜屏東空氣日記</title></head><body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site"><h1>屏東空氣日記</h1><p>居民一起記錄空氣的味道（第一期：屏東市）</p></header>
+<nav class="site" aria-label="主選單"><a href="index.html">地圖與回報</a><a href="method.html">方法與限制</a><a href="privacy.html">隱私與撤回</a></nav>
+<main id="main">
+<section class="card"><h2>我們收什麼、不收什麼</h2><ul>
+<li><strong>不收</strong>姓名、電話、email，也不需要登入。</li>
+<li>會收：你選的位置、聞到的時間、氣味類型、強度、選填的簡短描述。</li>
+<li>為了限流與判斷多人交叉，不保存原始網路位址，只暫存其雜湊值，7 天後清除。雜湊可降低被識別的可能，但在回報很少的地區，仍可能被推測。</li></ul></section>
+<section class="card"><h2>個人資料蒐集告知</h2><ul>
+<li><strong>蒐集者</strong>：游子昂（個人）。聯絡信箱：<a href="mailto:allenyu1789@gmail.com">allenyu1789@gmail.com</a>。</li>
+<li><strong>蒐集目的</strong>：彙整居民異味回報、公開方格統計，並作為向主管機關反映的參考。</li>
+<li><strong>蒐集項目</strong>：位置、時間、氣味類型、強度、選填描述、網路位址雜湊、撤回碼雜湊。</li>
+<li><strong>利用對象</strong>：對外只公開方格彙整；提供主管機關時也只提供方格彙整，不提供原始紀錄或精確座標。</li>
+<li><strong>利用地區</strong>：資料存放於 Cloudflare 服務，可能於境外處理。</li>
+<li><strong>利用期間</strong>：精確座標與描述保存 7 天（用於重複回報與異常偵測），方格資料保存 2 年。</li>
+<li><strong>你的權利</strong>：依個資法第 3 條，你可以：查詢或請求閱覽、請求製給複製本、請求補充或更正、請求停止蒐集處理或利用、請求刪除。行使方式：寄信至 allenyu1789@gmail.com，並提出撤回碼以確認是你本人的回報（本站不收身分資料，無撤回碼就無法確認）。不提供資料者仍可看地圖，但無法回報。</li></ul></section>
+<section class="card"><h2>保存期限</h2><table>
+<thead><tr><th>資料</th><th>保存</th></tr></thead><tbody>
+<tr><td>精確座標、簡短描述、網路位址雜湊（回報紀錄內）</td><td>7 天後自動清除</td></tr>
+<tr><td>限流計數（雜湊後）</td><td>約 3 小時內清除</td></tr>
+<tr><td>公開地圖顯示</td><td>最近 7 天</td></tr>
+<tr><td>約 500 公尺方格、2 小時時段、類型、強度（已去除可直接識別的資訊）</td><td>供長期統計與公開彙整使用，暫定最長保存 2 年</td></tr>
+<tr><td>撤回碼</td><td>系統只存雜湊，不存原碼；撤回後整筆紀錄刪除</td></tr></tbody></table>
+<p class="hint">人少的地區，即使只顯示方格，仍有可能被推測大致範圍；請避免在描述欄寫可識別身分的內容。</p></section>
+<section class="card"><h2>第三方服務</h2>
+<p>驗證使用 Cloudflare Turnstile；網站與資料庫架在 Cloudflare；底圖來自 OpenFreeMap。這些服務依其各自政策處理連線資訊。</p></section>
+<section class="card" id="withdraw"><h2>撤回我的回報</h2>
+<form id="wf" novalidate>
+<label for="code">撤回碼（送出回報時顯示，格式 XXXX-XXXX-XXXX）</label><br>
+<input id="code" autocomplete="off" inputmode="text" maxlength="14" style="width:100%;max-width:20rem">
+<p><button type="submit">撤回並刪除</button></p>
+<p id="wmsg" role="status" aria-live="polite"></p></form>
+<p class="hint">撤回碼遺失就無法撤回，這是為了避免別人冒名刪除你的回報。精確座標與描述 7 天後也會自動刪除。</p></section>
+</main>
+<footer><p>發起人：游子昂。底圖 © OpenStreetMap contributors／OpenFreeMap；風向資料：中央氣象署；空品資料：環境部。</p></footer>
+<script src="config.js"></script>
+<script>
+document.getElementById("wf").addEventListener("submit",function(e){
+  e.preventDefault();
+  var code=document.getElementById("code").value.trim().toUpperCase(), m=document.getElementById("wmsg");
+  if(!/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){m.textContent="撤回碼格式不正確。";return;}
+  fetch(window.AIR_CONFIG.API_BASE+"/report/"+encodeURIComponent(code),{method:"DELETE"})
+   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+   .then(function(x){m.textContent=x.ok?"已刪除這筆回報。":(x.j.error||"刪除失敗");})
+   .catch(function(){m.textContent="連線失敗，請稍後再試。";});
+});
+</script></body></html>

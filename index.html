@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>屏東空氣日記｜居民異味回報地圖</title>
+<meta name="description" content="屏東市居民匿名回報空氣異味，公開地圖只顯示約 500 公尺方格與 2 小時時段，不點名任何場家。">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#report">跳到回報表單</a>
+<header class="site">
+  <h1>屏東空氣日記</h1>
+  <p>居民一起記錄空氣的味道（第一期：屏東市）</p>
+</header>
+<nav class="site" aria-label="主選單">
+  <a href="index.html">地圖與回報</a><a href="method.html">方法與限制</a><a href="privacy.html">隱私與撤回</a>
+</nav>
+<main>
+  <p class="notice">這是居民感受的紀錄，<strong>不是儀器量測</strong>，也不能證明任何來源或違規。遇到急迫的異味或健康不適，請直接向主管機關陳情（見下方）。</p>
+
+  <section class="card" aria-labelledby="map-h">
+    <h2 id="map-h">近期異味地圖</h2>
+    <div class="controls">
+      <label for="range">顯示範圍</label>
+      <select id="range">
+        <option value="2">最近 2 小時</option>
+        <option value="24" selected>最近 24 小時</option>
+        <option value="168">最近 7 天</option>
+      </select>
+      <label><input type="checkbox" id="wind" checked style="min-height:auto"> 風向（氣象署測站）</label>
+      <label><input type="checkbox" id="aqi" checked style="min-height:auto"> 空氣品質 AQI（環境部）</label>
+    </div>
+    <div id="map" role="region" aria-label="異味方格地圖"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:#ffe9a8"></i>輕微</span>
+      <span><i class="sw" style="background:#ffb347"></i>明顯</span>
+      <span><i class="sw" style="background:#e4572e"></i>強烈</span>
+      <span>方格約 500 公尺；虛線＝僅單一回報</span>
+    </div>
+    <p class="hint" id="map-status" role="status" aria-live="polite">載入中…</p>
+    <details>
+      <summary>以表格查看目前資料（無障礙替代）</summary>
+      <table><caption class="hint">各方格與時段的回報彙整</caption>
+        <thead><tr><th>方格</th><th>時段（起）</th><th>回報數</th><th>平均強度</th><th>主要類型</th><th>證據等級</th></tr></thead>
+        <tbody id="grid-table"></tbody></table>
+    </details>
+  </section>
+
+  <section class="card" id="report" aria-labelledby="rep-h">
+    <h2 id="rep-h">回報異味</h2>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>1. 位置</legend>
+        <div class="controls">
+          <button type="button" id="geo" class="secondary">使用我的位置</button>
+          <span class="hint">或在上方地圖點一下。公開地圖只顯示約 500 公尺方格；精確座標僅保留 7 天（用於重複回報與異常偵測），之後自動刪除。</span>
+        </div>
+        <p id="pos-text" class="hint" role="status" aria-live="polite">尚未選擇位置</p>
+      </fieldset>
+      <fieldset>
+        <legend>2. 時間</legend>
+        <label for="when">聞到的時間（預設現在，最多往前 24 小時）</label><br>
+        <input type="datetime-local" id="when">
+      </fieldset>
+      <fieldset>
+        <legend>3. 氣味類型</legend>
+        <div class="row" id="types">
+          <label class="opt"><input type="radio" name="type" value="livestock" required> 糞便或飼料發酵味</label>
+          <label class="opt"><input type="radio" name="type" value="burning"> 燒焦味</label>
+          <label class="opt"><input type="radio" name="type" value="chemical"> 化學刺鼻味</label>
+          <label class="opt"><input type="radio" name="type" value="garbage"> 腐敗酸臭味</label>
+          <label class="opt"><input type="radio" name="type" value="other"> 其他</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>4. 強度</legend>
+        <div class="row">
+          <label class="opt"><input type="radio" name="intensity" value="1" required> 1 隱約</label>
+          <label class="opt"><input type="radio" name="intensity" value="2"> 2 輕微</label>
+          <label class="opt"><input type="radio" name="intensity" value="3"> 3 明顯</label>
+          <label class="opt"><input type="radio" name="intensity" value="4"> 4 強烈</label>
+          <label class="opt"><input type="radio" name="intensity" value="5"> 5 難以忍受</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>5. 簡短描述（選填）</legend>
+        <label for="note">最多 80 字。此欄不會公開，7 天後刪除。請不要寫姓名、電話、特定公司行號或人名。</label>
+        <textarea id="note" maxlength="80"></textarea>
+      </fieldset>
+      <div id="ts" aria-label="機器人驗證"></div>
+      <p id="form-error" class="notice" role="alert" hidden></p>
+      <button type="submit" id="submit">檢查並送出</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="c-h">
+    <h2 id="c-h">要正式陳情，請直接聯絡主管機關</h2>
+    <p class="hint">這張地圖不會自動通報任何機關，也不能取代陳情。</p>
+    <div class="contacts-slot"></div>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="cf-h">
+  <h2 id="cf-h">確認送出？</h2>
+  <p id="cf-body"></p>
+  <p class="hint">不收姓名、電話、email。精確座標與描述保存 7 天（用於重複回報與異常偵測），之後自動刪除；公開地圖只顯示約 500 公尺方格。</p>
+  <p class="hint">蒐集者：游子昂；精確座標保存 7 天、方格資料保存 2 年；資料存放於 Cloudflare，可能於境外處理。完整說明見<a href="privacy.html" target="_blank" rel="noopener">隱私與撤回頁</a>。</p>
+  <div class="controls"><button id="cf-ok">確認送出</button><button id="cf-cancel" class="secondary">回去修改</button></div>
+</dialog>
+<dialog id="done" aria-labelledby="dn-h">
+  <h2 id="dn-h">已收到，謝謝你</h2>
+  <p>這是你的<strong>撤回碼</strong>，請自行抄下或截圖。之後想刪除這筆回報，到「隱私與撤回」頁輸入即可。我們不會再顯示第二次。</p>
+  <p class="receipt" id="receipt"></p>
+  <h3>想要正式處理，請聯絡</h3>
+  <div class="contacts-slot"></div>
+  <div class="controls"><button id="dn-close">關閉</button></div>
+</dialog>
+
+<footer>
+  <p>屏東空氣日記是居民自主記錄的公益實驗，資料為居民感受，不代表任何機關或個人的認定。</p>
+  <p>發起人：游子昂（<a href="method.html#disclosure">發起人揭露</a>）。底圖 © OpenStreetMap contributors／OpenFreeMap；風向資料：中央氣象署；空品資料：環境部。</p>
+</footer>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="config.js"></script>
+<script src="contacts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>方法與限制｜屏東空氣日記</title></head><body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="site"><h1>屏東空氣日記</h1><p>居民一起記錄空氣的味道（第一期：屏東市）</p></header>
+<nav class="site" aria-label="主選單"><a href="index.html">地圖與回報</a><a href="method.html">方法與限制</a><a href="privacy.html">隱私與撤回</a></nav>
+<main id="main">
+<section class="card"><h2>這是什麼</h2>
+<p>屏東空氣日記讓居民匿名記錄「聞到異味」的時間、大概位置、氣味類型與強度，彙整成公開地圖。方法學參考台南臭味地圖公開的做法（約 500 公尺方格、2 小時時段、證據分級），文案與程式皆為自行撰寫。</p></section>
+<section class="card"><h2>地圖怎麼呈現</h2><ul>
+<li><strong>方格與時段</strong>：以約 500 公尺方格、2 小時為單位彙整；公開地圖只顯示最近 7 天。</li>
+<li><strong>只談異味，不指認來源</strong>：地圖不標示、不接受任何場家、工廠或個人的名稱，也不推論來源。回報的「簡短描述」欄不會公開。</li>
+<li><strong>第一期範圍</strong>：屏東市；範圍外的位置無法回報。</li>
+<li><strong>風向</strong>：直接使用中央氣象署測站（O-A0001-001）觀測，不跨站平均、不內插；靜風（小於 0.5 公尺／秒）或缺測不畫箭頭。箭頭指向風吹去的方向。</li>
+<li><strong>空氣品質</strong>：環境部測站 AQI（AQX_P_432）。AQI 看的是細懸浮微粒等指標，與異味不一定相關。</li>
+</ul></section>
+<section class="card"><h2>證據分級</h2><table>
+<thead><tr><th>等級</th><th>意義</th><th>判斷方式</th></tr></thead><tbody>
+<tr><td>第 1 級</td><td>居民觀測</td><td>預設；單一或少數來源的回報，尚未驗證</td></tr>
+<tr><td>第 2 級</td><td>多人交叉支持</td><td>同一方格同一時段有 3 位以上不同來源回報（以網路位址的雜湊值區分；同一人換網路可能被算成多人，多人共用網路也可能被算成一人）</td></tr>
+<tr><td>第 3 級</td><td>主管機關公開紀錄</td><td>未來規劃：待訂出收錄條件（限異味相關、標紀錄日期、說明方格對應、註明同格不代表因果）後才開放；目前不顯示</td></tr></tbody></table></section>
+<section class="card"><h2>怎麼防止灌水</h2><ul>
+<li>送出前需通過 Cloudflare Turnstile 驗證。</li>
+<li>同一網路來源（雜湊後）每小時最多 3 筆。</li>
+<li>同一方格 1 小時內回報暴增（超過 10 筆）時，該方格近 1 小時的回報會先暫不公開，由管理者人工檢視後再決定是否放行。</li>
+</ul></section>
+<section class="card"><h2>限制聲明</h2><ul>
+<li>回報是居民的感受，<strong>不是儀器量測</strong>。</li>
+<li>氣味類型只描述「聞起來像什麼」，不代表來源；同一種味道可能來自很多地方。</li>
+<li>沒有回報，不代表沒有異味；人少的地方資料自然稀疏。</li>
+<li>風向與回報的重疊，不能證明來源，也不能證明任何人違規。</li>
+<li>本地圖不取代正式陳情。</li></ul></section>
+<section class="card"><h2 id="disclosure">發起人揭露</h2>
+<p>發起人游子昂曾於 2026 年參選屏東市北區市民代表，未當選。本計畫是個人公益專案，不屬於任何政黨或競選活動。本計畫不作為任何競選宣傳之用。</p></section>
+<section class="card"><h2>要正式陳情</h2><div class="contacts-slot"></div></section>
+</main>
+<footer><p>發起人：游子昂。底圖 © OpenStreetMap contributors／OpenFreeMap；風向資料：中央氣象署；空品資料：環境部。</p></footer>
+<script src="contacts.js"></script></body></html>
