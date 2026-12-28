@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>屏東空氣日記｜居民異味回報地圖</title>
-<meta name="description" content="屏東市居民匿名回報空氣異味，公開地圖只顯示約 500 公尺方格與 2 小時時段，不點名任何場家。">
+<meta name="description" content="屏東縣居民匿名回報空氣異味，公開地圖只顯示約 500 公尺方格與 2 小時時段，不點名任何場家。">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261228">
 </head>
 <body>
 <a class="skip" href="#report">跳到回報表單</a>
 <header class="site">
   <h1>屏東空氣日記</h1>
-  <p>居民一起記錄空氣的味道（第一期：屏東市）</p>
+  <p>居民一起記錄空氣的味道（屏東縣 33 鄉鎮市）</p>
 </header>
 <nav class="site" aria-label="主選單">
   <a href="index.html">地圖與回報</a><a href="method.html">方法與限制</a><a href="privacy.html">隱私與撤回</a>
@@ -23,6 +23,8 @@
   <section class="card" aria-labelledby="map-h">
     <h2 id="map-h">近期異味地圖</h2>
     <div class="controls">
+      <label for="town">鄉鎮市</label>
+      <select id="town"><option value="">全縣</option></select>
       <label for="range">顯示範圍</label>
       <select id="range">
         <option value="2">最近 2 小時</option>
@@ -37,8 +39,9 @@
       <span><i class="sw" style="background:#ffe9a8"></i>輕微</span>
       <span><i class="sw" style="background:#ffb347"></i>明顯</span>
       <span><i class="sw" style="background:#e4572e"></i>強烈</span>
-      <span>方格約 500 公尺；虛線＝僅單一回報</span>
+      <span>方格約 500 公尺；虛線＝僅單一回報；藍色箭頭＝測站最近一次測到的風往哪裡吹</span>
     </div>
+    <p class="hint" id="zoom-hint">選鄉鎮市或把地圖放大，就會看到方格、風向箭頭和空氣品質。</p>
     <p class="hint" id="map-status" role="status" aria-live="polite">載入中…</p>
     <details>
       <summary>以表格查看目前資料（無障礙替代）</summary>
@@ -55,7 +58,7 @@
         <legend>1. 位置</legend>
         <div class="controls">
           <button type="button" id="geo" class="secondary">使用我的位置</button>
-          <span class="hint">或在上方地圖點一下。公開地圖只顯示約 500 公尺方格；精確座標僅保留 7 天（用於重複回報與異常偵測），之後自動刪除。</span>
+          <span class="hint">或在上方地圖點一下。公開地圖只顯示約 500 公尺方格；精確座標僅保留 7 天（用於重複回報與異常偵測），之後自動刪除。如果附近住家很少，別人可能從方格猜到是誰回報，請自己斟酌，也可以點附近的路口就好。</span>
         </div>
         <p id="pos-text" class="hint" role="status" aria-live="polite">尚未選擇位置</p>
       </fieldset>
@@ -120,12 +123,13 @@
 
 <footer>
   <p>屏東空氣日記是居民自主記錄的公益實驗，資料為居民感受，不代表任何機關或個人的認定。</p>
-  <p>發起人：游子昂（<a href="method.html#disclosure">發起人揭露</a>）。底圖 © OpenStreetMap contributors／OpenFreeMap；風向資料：中央氣象署；空品資料：環境部。</p>
+  <p>發起人：游子昂（<a href="method.html#disclosure">發起人揭露</a>）。底圖 © OpenStreetMap contributors／OpenFreeMap；縣界：內政部；風向資料：中央氣象署；空品資料：環境部。</p>
 </footer>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script src="config.js"></script>
-<script src="contacts.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=20261228"></script>
+<script src="contacts.js?v=20261228"></script>
+<script src="pingtung.js?v=20261228"></script>
+<script src="app.js?v=20261228"></script>
 </body>
 </html>

@@ -40,3 +40,4 @@ footer{max-width:960px;margin:1rem auto;padding:1rem;font-size:.9rem;color:var(-
 .wind-arrow{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#0b3d91;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .aqi-dot{min-width:30px;padding:0 4px;height:24px;border-radius:12px;background:#fff;border:2px solid #444;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+#map.far .wind-arrow,#map.far .aqi-dot{display:none}

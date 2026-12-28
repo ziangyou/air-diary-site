@@ -1,7 +1,8 @@
 (function () {
   "use strict";
   var CFG = window.AIR_CONFIG;
-  var BOUNDS = { minLat: 22.55, maxLat: 22.8, minLng: 120.4, maxLng: 120.6 };
+  var PT = window.PT; // 屏東縣界與各鄉鎮市範圍（pingtung.js）
+  var CELL_ZOOM = 11; // 縮得比這小時，500 公尺方格看不見，改畫圓點、收起風向和空品
   var TYPE = { livestock: "糞便或飼料發酵味", burning: "燒焦味", chemical: "化學刺鼻味", garbage: "腐敗酸臭味", other: "其他" };
   var LEVEL = { 1: "第 1 級：居民觀測", 2: "第 2 級：多人交叉支持", 3: "第 3 級：主管機關有公開紀錄" };
   var picked = null, pickMarker = null, tsId = null, tsToken = "";
@@ -10,14 +11,27 @@
   var map = new maplibregl.Map({
     container: "map",
     style: "https://tiles.openfreemap.org/styles/liberty",
-    center: CFG.CENTER, zoom: CFG.ZOOM,
-    maxBounds: [[BOUNDS.minLng - 0.1, BOUNDS.minLat - 0.1], [BOUNDS.maxLng + 0.1, BOUNDS.maxLat + 0.1]]
+    bounds: PT.bbox, fitBoundsOptions: { padding: 16 },
+    maxBounds: [[PT.bbox[0] - 3, PT.bbox[1] - 1], [PT.bbox[2] + 3, PT.bbox[3] + 1]]
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   var overlayMarkers = [];
 
   function inBounds(lat, lng) {
-    return lat >= BOUNDS.minLat && lat <= BOUNDS.maxLat && lng >= BOUNDS.minLng && lng <= BOUNDS.maxLng;
+    // 與後端 grid.ts 相同：縣界內，或離縣界 150 公尺以內
+    var kx = 111320 * Math.cos(22.67 * Math.PI / 180), ky = 111320, near = false;
+    for (var r = 0; r < PT.rings.length; r++) {
+      var ring = PT.rings[r], inside = false;
+      for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        var a = ring[i], b = ring[j];
+        if ((a[1] > lat) !== (b[1] > lat) && lng < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+        var ax = (a[0] - lng) * kx, ay = (a[1] - lat) * ky, dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * ky;
+        var len = dx * dx + dy * dy, t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+        if (Math.sqrt(Math.pow(ax + t * dx, 2) + Math.pow(ay + t * dy, 2)) <= 150) near = true;
+      }
+      if (inside) return true;
+    }
+    return near;
   }
   function api(path, opts) { return fetch(CFG.API_BASE + path, opts); }
 
@@ -25,39 +39,52 @@
   function aggregate(cells) {
     var m = {};
     cells.forEach(function (c) {
-      var a = m[c.grid_id] || (m[c.grid_id] = { grid_id: c.grid_id, bounds: c.bounds, count: 0, sum: 0, level: 1, types: {} });
+      var a = m[c.grid_id] || (m[c.grid_id] = { grid_id: c.grid_id, bounds: c.bounds, count: 0, sum: 0, level: 1, top: null });
       a.count += c.count; a.sum += c.avg_intensity * c.count;
       a.level = Math.max(a.level, (c.evidence_level === 3 && !(window.AIR_CONFIG || {}).ENABLE_LEVEL3) ? 2 : c.evidence_level);
-      a.types[c.top_type] = (a.types[c.top_type] || 0) + c.count;
+      a.top = c.top_type || a.top; // 來源未滿 3 個時後端不給類型
     });
     return Object.keys(m).map(function (k) {
       var a = m[k]; a.avg = Math.round((a.sum / a.count) * 10) / 10;
-      a.top = Object.keys(a.types).sort(function (x, y) { return a.types[y] - a.types[x]; })[0];
       return a;
     });
   }
   function toGeoJSON(list) {
     return { type: "FeatureCollection", features: list.map(function (a) {
       var b = a.bounds;
-      return { type: "Feature", properties: { avg: a.avg, count: a.count }, geometry: { type: "Polygon",
+      return { type: "Feature", properties: { avg: a.avg, count: a.count, top: a.top || "" }, geometry: { type: "Polygon",
         coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] } };
+    }) };
+  }
+  function toDots(list) { // 圓點放在方格中心，不比方格更精確
+    return { type: "FeatureCollection", features: list.map(function (a) {
+      var b = a.bounds;
+      return { type: "Feature", properties: { avg: a.avg, count: a.count, top: a.top || "" },
+        geometry: { type: "Point", coordinates: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] } };
     }) };
   }
   function ensureLayers() {
     if (map.getSource("grid")) return;
+    var color = ["interpolate", ["linear"], ["get", "avg"], 1, "#ffe9a8", 3, "#ffb347", 5, "#e4572e"];
+    map.addSource("county", { type: "geojson", data: { type: "Feature", properties: {},
+      geometry: { type: "MultiLineString", coordinates: PT.rings } } });
+    map.addLayer({ id: "county-line", type: "line", source: "county", paint: { "line-color": "#1f6f54", "line-width": 1.5, "line-opacity": 0.7 } });
     map.addSource("grid", { type: "geojson", data: toGeoJSON([]) });
-    map.addLayer({ id: "grid-fill", type: "fill", source: "grid", paint: {
-      "fill-color": ["interpolate", ["linear"], ["get", "avg"], 1, "#ffe9a8", 3, "#ffb347", 5, "#e4572e"],
-      "fill-opacity": 0.6 } });
-    map.addLayer({ id: "grid-line", type: "line", source: "grid", paint: {
-      "line-color": "#6b3d00", "line-width": 1,
-      "line-dasharray": ["case", ["==", ["get", "count"], 1], ["literal", [2, 2]], ["literal", [1, 0]]] } });
+    map.addSource("dots", { type: "geojson", data: toDots([]) });
+    map.addLayer({ id: "grid-fill", type: "fill", source: "grid", minzoom: CELL_ZOOM, paint: { "fill-color": color, "fill-opacity": 0.6 } });
+    // line-dasharray 不支援依資料變化，單一回報（虛線）和多筆（實線）分兩層畫
+    map.addLayer({ id: "grid-line-one", type: "line", source: "grid", minzoom: CELL_ZOOM, filter: ["==", ["get", "count"], 1],
+      paint: { "line-color": "#6b3d00", "line-width": 1.5, "line-dasharray": [2, 2] } });
+    map.addLayer({ id: "grid-line", type: "line", source: "grid", minzoom: CELL_ZOOM, filter: [">", ["get", "count"], 1],
+      paint: { "line-color": "#6b3d00", "line-width": 1.5 } });
+    map.addLayer({ id: "grid-dot", type: "circle", source: "dots", maxzoom: CELL_ZOOM,
+      paint: { "circle-color": color, "circle-radius": 7, "circle-stroke-color": "#6b3d00", "circle-stroke-width": 1.5 } });
   }
   function fillTable(list) {
     var tb = $("grid-table"); tb.textContent = "";
     list.forEach(function (a) {
       var tr = document.createElement("tr");
-      [a.grid_id, "合併顯示", a.count, a.avg, TYPE[a.top] || "其他", LEVEL[a.level]].forEach(function (v) {
+      [a.grid_id, "合併顯示", a.count, a.avg, TYPE[a.top] || "來源未滿 3 個，不公開", LEVEL[a.level]].forEach(function (v) {
         var td = document.createElement("td"); td.textContent = v; tr.append(td);
       });
       tb.append(tr);
@@ -68,16 +95,34 @@
     $("map-status").textContent = "載入中…";
     api("/grid?hours=" + hours).then(function (r) { return r.json(); }).then(function (j) {
       var list = aggregate(j.cells || []);
-      ensureLayers(); map.getSource("grid").setData(toGeoJSON(list));
+      ensureLayers(); map.getSource("grid").setData(toGeoJSON(list)); map.getSource("dots").setData(toDots(list));
       fillTable(list);
       $("map-status").textContent = list.length ? "共 " + list.length + " 個方格有回報。" : "這段時間還沒有回報。沒有回報不代表沒有異味。";
     }).catch(function () { $("map-status").textContent = "暫時無法載入資料，請稍後再試。"; });
   }
   map.on("load", function () { ensureLayers(); loadGrid(); loadWeather(); });
-  map.on("click", "grid-fill", function (e) {
+  map.on("click", "grid-fill", function (e) { // 圓點不跳視窗：全縣畫面點下去是放大
     var p = e.features[0].properties;
-    new maplibregl.Popup().setLngLat(e.lngLat).setText("回報 " + p.count + " 筆，平均強度 " + p.avg).addTo(map);
+    new maplibregl.Popup().setLngLat(e.lngLat).setText("回報 " + p.count + " 筆，平均強度 " + p.avg +
+      (p.top ? "，最多人選：" + TYPE[p.top] : "")).addTo(map);
   });
+
+  // ---------- 鄉鎮市 ----------
+  PT.towns.forEach(function (t, i) {
+    var o = document.createElement("option"); o.value = i; o.textContent = t.n; $("town").append(o);
+  });
+  $("town").addEventListener("change", function () {
+    var t = PT.towns[$("town").value];
+    // 山區鄉鎮範圍大，至少放大到看得見方格和風向
+    if (t) map.fitBounds(t.b, { padding: 16, maxZoom: 13, animate: false });
+    else map.fitBounds(PT.bbox, { padding: 16, animate: false });
+    if (t && map.getZoom() < CELL_ZOOM) map.setZoom(CELL_ZOOM);
+  });
+  function zoomClass() {
+    var far = map.getZoom() < CELL_ZOOM;
+    $("map").classList.toggle("far", far); $("zoom-hint").hidden = !far;
+  }
+  map.on("zoom", zoomClass); zoomClass();
   $("range").addEventListener("change", loadGrid);
 
   // ---------- 風向與空品 ----------
@@ -111,7 +156,7 @@
   // ---------- 選位置 ----------
   function setPos(lat, lng) {
     if (!inBounds(lat, lng)) {
-      picked = null; $("pos-text").textContent = "這個位置超出第一期範圍（屏東市），無法回報。"; return;
+      picked = null; $("pos-text").textContent = "這個位置不在屏東縣，無法回報。"; return;
     }
     picked = { lat: lat, lng: lng };
     $("pos-text").textContent = "已選擇位置（公開只顯示約 500 公尺方格；精確座標保留 7 天後刪除）。";
@@ -119,6 +164,10 @@
     pickMarker = new maplibregl.Marker({ color: "#1f6f54" }).setLngLat([lng, lat]).addTo(map);
   }
   map.on("click", function (e) {
+    if (map.getZoom() < CELL_ZOOM) { // 全縣畫面點一下可能差好幾公里，先放大再選
+      map.jumpTo({ center: e.lngLat, zoom: 14 });
+      $("pos-text").textContent = "地圖已放大，請再點一次你聞到味道的位置。"; return;
+    }
     setPos(e.lngLat.lat, e.lngLat.lng); // 點方格也可選位置；彈窗只是附帶資訊
   });
   $("geo").addEventListener("click", function () {
