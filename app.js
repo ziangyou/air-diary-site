@@ -87,12 +87,14 @@
     api("/weather").then(function (r) { return r.json(); }).then(function (w) {
       if ($("wind").checked) (w.wind.stations || []).forEach(function (s) {
         if (s.windDirection == null || !(s.windSpeed > 0.5)) return; // 靜風或缺測不畫
+        if (!(Date.now() - new Date(s.obsTime).getTime() < 2 * 3600 * 1000)) return; // 觀測超過 2 小時（測站停擺）不畫
         var el = document.createElement("div"); el.className = "wind-arrow";
-        el.textContent = "↑"; el.style.transform = "rotate(" + ((s.windDirection + 180) % 360) + "deg)";
+        el.textContent = "↑";
         el.setAttribute("role", "img");
         el.setAttribute("aria-label", s.name + " 測站風向 " + s.windDirection + " 度，風速 " + s.windSpeed + " 公尺／秒");
         el.title = s.name + "：風向 " + s.windDirection + "°（來向），風速 " + s.windSpeed + " m/s，" + (s.obsTime || "");
-        overlayMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(map));
+        // 角度要交給 MapLibre：自己寫 el.style.transform 會被定位蓋掉（箭頭全部指北）；alignment=map 讓地圖轉動時箭頭跟著轉
+        overlayMarkers.push(new maplibregl.Marker({ element: el, rotation: (s.windDirection + 180) % 360, rotationAlignment: "map" }).setLngLat([s.lng, s.lat]).addTo(map));
       });
       if ($("aqi").checked) (w.aqi.sites || []).forEach(function (s) {
         if (s.aqi == null || s.lat == null) return;
