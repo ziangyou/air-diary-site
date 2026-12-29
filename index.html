@@ -58,7 +58,7 @@
         <legend>1. 位置</legend>
         <div class="controls">
           <button type="button" id="geo" class="secondary">使用我的位置</button>
-          <span class="hint">或在上方地圖點一下。公開地圖只顯示約 500 公尺方格；精確座標僅保留 7 天（用於重複回報與異常偵測），之後自動刪除。如果附近住家很少，別人可能從方格猜到是誰回報，請自己斟酌，也可以點附近的路口就好。</span>
+          <span class="hint">或在上方地圖點一下。公開地圖只顯示約 500 公尺方格；精確座標僅保留約 7 天（用於重複回報與異常偵測），之後自動刪除。如果附近住家很少，別人可能從方格猜到是誰回報，請自己斟酌，也可以點附近的路口就好。</span>
         </div>
         <p id="pos-text" class="hint" role="status" aria-live="polite">尚未選擇位置</p>
       </fieldset>
@@ -89,7 +89,7 @@
       </fieldset>
       <fieldset>
         <legend>5. 簡短描述（選填）</legend>
-        <label for="note">最多 80 字。此欄不會公開，7 天後刪除。請不要寫姓名、電話、特定公司行號或人名。</label>
+        <label for="note">最多 80 字。此欄不會公開，約 7 天後刪除。請不要寫姓名、電話、特定公司行號或人名。</label>
         <textarea id="note" maxlength="80"></textarea>
       </fieldset>
       <div id="ts" aria-label="機器人驗證"></div>
@@ -100,7 +100,7 @@
 
   <section class="card" aria-labelledby="c-h">
     <h2 id="c-h">要正式陳情，請直接聯絡主管機關</h2>
-    <p class="hint">這張地圖不會自動通報任何機關，也不能取代陳情。每月會整理方格統計，公開在粉專，並提供屏東縣環保局參考；不含個別回報的位置、時間和聯絡方式。</p>
+    <p class="hint">這張地圖不會自動通報任何機關，也不能取代陳情。每月會整理方格統計，公開在游子昂粉專，並提供屏東縣環保局參考；不含精確座標、描述和網路位址。</p>
     <div class="contacts-slot"></div>
   </section>
 </main>
@@ -108,8 +108,8 @@
 <dialog id="confirm" aria-labelledby="cf-h">
   <h2 id="cf-h">確認送出？</h2>
   <p id="cf-body"></p>
-  <p class="hint">不收姓名、電話、email。精確座標與描述保存 7 天（用於重複回報與異常偵測），之後自動刪除；公開地圖只顯示約 500 公尺方格。</p>
-  <p class="hint">蒐集者：游子昂；精確座標保存 7 天、方格資料保存 2 年；資料存放於 Cloudflare，可能於境外處理。完整說明見<a href="privacy.html" target="_blank" rel="noopener">隱私與撤回頁</a>。</p>
+  <p class="hint">不收姓名、電話、email。精確座標與描述保存約 7 天（用於重複回報與異常偵測），之後自動刪除；公開地圖只顯示約 500 公尺方格。</p>
+  <p class="hint">蒐集者：游子昂；精確座標保存約 7 天、方格資料最長保存 2 年；資料存放於 Cloudflare，可能於境外處理。完整說明見<a href="privacy.html" target="_blank" rel="noopener">隱私與撤回頁</a>。</p>
   <div class="controls"><button id="cf-ok">確認送出</button><button id="cf-cancel" class="secondary">回去修改</button></div>
 </dialog>
 <dialog id="done" aria-labelledby="dn-h">
@@ -130,6 +130,6 @@
 <script src="config.js?v=20261228"></script>
 <script src="contacts.js?v=20261228"></script>
 <script src="pingtung.js?v=20261228"></script>
-<script src="app.js?v=20261228"></script>
+<script src="app.js?v=20261229"></script>
 </body>
 </html>

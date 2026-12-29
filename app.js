@@ -159,7 +159,7 @@
       picked = null; $("pos-text").textContent = "這個位置不在屏東縣，無法回報。"; return;
     }
     picked = { lat: lat, lng: lng };
-    $("pos-text").textContent = "已選擇位置（公開只顯示約 500 公尺方格；精確座標保留 7 天後刪除）。";
+    $("pos-text").textContent = "已選擇位置（公開只顯示約 500 公尺方格；精確座標保留約 7 天後刪除）。";
     if (pickMarker) pickMarker.remove();
     pickMarker = new maplibregl.Marker({ color: "#1f6f54" }).setLngLat([lng, lat]).addTo(map);
   }
